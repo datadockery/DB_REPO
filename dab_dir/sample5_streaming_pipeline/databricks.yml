@@ -1,0 +1,59 @@
+bundle:
+  name: sample5_streaming_pipeline
+
+variables:
+  catalog:
+    default: workspace
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-8844ff33-ba22.cloud.databricks.com
+
+resources:
+  schemas:
+    demo:
+      name: dab_stream
+      catalog_name: ${var.catalog}
+
+  volumes:
+    raw:
+      name: raw_orders
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.demo.name}
+
+  pipelines:
+    orders_pipeline:
+      name: orders_pipeline
+      serverless: true
+      catalog: ${var.catalog}
+      schema: ${resources.schemas.demo.name}
+      configuration:
+        source_path: /Volumes/${var.catalog}/${resources.schemas.demo.name}/${resources.volumes.raw.name}/orders
+      libraries:
+        - file:
+            path: ./src/pipeline.sql
+
+  jobs:
+    ingest_job:
+      name: ingest_job
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "2"
+      tasks:
+        - task_key: generate_files
+          environment_key: default
+          spark_python_task:
+            python_file: ./src/generate_files.py
+            parameters:
+              - ${var.catalog}
+              - ${resources.schemas.demo.name}
+              - ${resources.volumes.raw.name}
+        - task_key: refresh_pipeline
+          depends_on:
+            - task_key: generate_files
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.orders_pipeline.id}

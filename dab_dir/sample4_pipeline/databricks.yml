@@ -1,0 +1,35 @@
+bundle:
+  name: sample4_pipeline
+
+variables:
+  catalog:
+    default: workspace
+  schema:
+    default: default
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      # Replace with your Free Edition workspace URL
+      host: https://dbc-8844ff33-ba22.cloud.databricks.com
+
+resources:
+  pipelines:
+    demo_pipeline:
+      name: demo_pipeline
+      serverless: true
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      libraries:
+        - file:
+            path: ./src/pipeline.sql
+
+  jobs:
+    run_pipeline_job:
+      name: run_pipeline_job
+      tasks:
+        - task_key: refresh
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.demo_pipeline.id}

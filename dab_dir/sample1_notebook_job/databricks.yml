@@ -1,0 +1,27 @@
+bundle:
+  name: sample1_notebook_job
+
+variables:
+  greeting:
+    description: Text the notebook prints
+    default: "Hello from my first bundle"
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      # Replace with your Free Edition workspace URL
+      host: https://dbc-8844ff33-ba22.cloud.databricks.com?w=3400812423003865
+
+resources:
+  jobs:
+    hello_notebook_job:
+      name: hello_notebook_job
+      # No cluster defined -> runs on serverless compute (the only option in Free Edition)
+      tasks:
+        - task_key: hello
+          notebook_task:
+            notebook_path: ./src/hello_notebook.py
+            base_parameters:
+              greeting: ${var.greeting}

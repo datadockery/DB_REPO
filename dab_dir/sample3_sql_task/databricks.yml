@@ -1,0 +1,35 @@
+bundle:
+  name: sample3_sql_task
+
+variables:
+  warehouse_id:
+    description: SQL warehouse to run the query on
+    lookup:
+      # Free Edition includes this warehouse by default
+      warehouse: "Serverless Starter Warehouse"
+  catalog:
+    default: workspace
+  schema:
+    default: default
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      # Replace with your Free Edition workspace URL
+      host: https://dbc-8844ff33-ba22.cloud.databricks.com?w=3400812423003865
+
+resources:
+  jobs:
+    sql_job:
+      name: sql_job
+      tasks:
+        - task_key: create_and_query
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ./src/queries.sql
+            parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
