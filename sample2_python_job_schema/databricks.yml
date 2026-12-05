@@ -1,0 +1,52 @@
+bundle:
+  name: sample7_row_filter   # new name so it doesn't overwrite sample 2's deployment
+
+variables:
+  catalog:
+    description: Unity Catalog catalog (Free Edition ships with "workspace")
+    default: workspace
+  warehouse_id:
+    description: SQL warehouse used by the row filter task
+    lookup:
+      warehouse: "Serverless Starter Warehouse"
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-8844ff33-ba22.cloud.databricks.com
+
+resources:
+  schemas:
+    demo_schema:
+      name: dab_demo
+      catalog_name: ${var.catalog}
+      comment: Created by sample7 bundle
+
+  jobs:
+    python_table_job:
+      name: python_table_job
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "2"
+      tasks:
+        - task_key: write_table
+          environment_key: default
+          spark_python_task:
+            python_file: ./src/write_table.py
+            parameters:
+              - ${var.catalog}
+              - ${resources.schemas.demo_schema.name}
+
+        - task_key: apply_row_filter
+          depends_on:
+            - task_key: write_table
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ./src/row_filter.sql
+            parameters:
+              catalog: ${var.catalog}
+              schema: ${resources.schemas.demo_schema.name}

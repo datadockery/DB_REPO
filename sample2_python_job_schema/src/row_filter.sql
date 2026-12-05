@@ -1,0 +1,8 @@
+USE CATALOG IDENTIFIER(:catalog);
+USE SCHEMA IDENTIFIER(:schema);
+
+CREATE OR REPLACE FUNCTION name_filter(name STRING)
+RETURNS BOOLEAN
+RETURN name <> 'gamma';
+
+ALTER TABLE demo_table SET ROW FILTER name_filter ON (name);
