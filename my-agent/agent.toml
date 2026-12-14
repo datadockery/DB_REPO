@@ -1,0 +1,15 @@
+schema_version = 1
+
+[agent]
+framework = "langgraph"
+server = "agentbricks"
+deployment_name = "my-agent"
+
+[memory_store]
+name = "my-agent-kfhltp-memory"
+
+[session_store]
+name = "my-agent-kfhltp-sessions"
+
+[tracing]
+experiment_name = "/Shared/agentbricks_traces/my-agent-kfhltp"

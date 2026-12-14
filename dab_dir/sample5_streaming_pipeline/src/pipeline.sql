@@ -2,7 +2,7 @@
 CREATE OR REFRESH STREAMING TABLE bronze_orders AS
 SELECT *, current_timestamp() AS ingested_at
 FROM STREAM read_files(
-  '${source_path}',
+  :source_path,
   format => 'csv',
   header => true
 );
